@@ -1,0 +1,18 @@
+# Dataset bundle and everything derived from it
+data/*
+!data/stations.csv
+artifacts/
+runs/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.vscode/
+.idea/

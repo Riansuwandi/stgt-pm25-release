@@ -1,0 +1,9 @@
+# Step A continued - "-root" graph baselines (model.gcn_root) for seeds 1 and 2.
+# Seed 0 (stgcn_root_s0, gcngru_root_s0) is in step_a.txt. With seed 0 the
+# validation Macro-MAE fell from 4.258 to 4.023 (STGCN) and from 4.276 to 4.090
+# (T-GCN), so these variants became the main graph baselines.
+# Same input as phase 3 (without day_of_year). Evaluated on val.
+stgcn_root_s1    --model stgcn --graph grid_l025_s150 --seed 1 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]
+stgcn_root_s2    --model stgcn --graph grid_l025_s150 --seed 2 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]
+gcngru_root_s1   --model gcngru --graph grid_l025_s150 --seed 1 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]
+gcngru_root_s2   --model gcngru --graph grid_l025_s150 --seed 2 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]

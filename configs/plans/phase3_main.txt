@@ -1,0 +1,61 @@
+# Phase 3 - final configuration, baselines and ablation studies, three seeds each.
+# Variables:
+#   GRAPH  hybrid graph selected in phase 1 (paper: grid_l025_s150)
+#   GEO    distance-only graph at the selected sigma_d (paper: grid_l100_s150)
+#   HP     --set options from phase 2 that change STGT hyperparameters only;
+#          leave empty if none, e.g. --var HP=
+#   FEAT   --set options from phase 2 that change the model INPUT; applied to
+#          EVERY run, baselines included, so all models see the same input.
+#          Paper: --var "FEAT=--set features.temporal_cyclic=[hour_of_day,day_of_week]"
+#
+# The graph-free Temporal Transformer baseline is identical to stgt_nograph.
+# Persistence is not trained: `stgt evaluate --model persistence`.
+# gcngru is the T-GCN baseline. The "-root" graph baselines reported in the
+# paper are in step_a.txt and step_a_root.txt.
+
+# --- final STGT (Hybrid) ---
+stgt_hybrid_s0       --graph {GRAPH} --seed 0 {HP} {FEAT}
+stgt_hybrid_s1       --graph {GRAPH} --seed 1 {HP} {FEAT}
+stgt_hybrid_s2       --graph {GRAPH} --seed 2 {HP} {FEAT}
+
+# --- baselines ---
+gru_s0               --model gru --seed 0 {FEAT}
+gru_s1               --model gru --seed 1 {FEAT}
+gru_s2               --model gru --seed 2 {FEAT}
+stgcn_s0             --model stgcn --graph {GRAPH} --seed 0 {FEAT}
+stgcn_s1             --model stgcn --graph {GRAPH} --seed 1 {FEAT}
+stgcn_s2             --model stgcn --graph {GRAPH} --seed 2 {FEAT}
+gcngru_s0            --model gcngru --graph {GRAPH} --seed 0 {FEAT}
+gcngru_s1            --model gcngru --graph {GRAPH} --seed 1 {FEAT}
+gcngru_s2            --model gcngru --graph {GRAPH} --seed 2 {FEAT}
+
+# --- graph ablation ---
+stgt_geo_s0          --variant geo --graph {GEO} --seed 0 {HP} {FEAT}
+stgt_geo_s1          --variant geo --graph {GEO} --seed 1 {HP} {FEAT}
+stgt_geo_s2          --variant geo --graph {GEO} --seed 2 {HP} {FEAT}
+stgt_pm_s0           --variant pm --graph grid_l000 --seed 0 {HP} {FEAT}
+stgt_pm_s1           --variant pm --graph grid_l000 --seed 1 {HP} {FEAT}
+stgt_pm_s2           --variant pm --graph grid_l000 --seed 2 {HP} {FEAT}
+stgt_nograph_s0      --variant nograph --seed 0 {HP} {FEAT}
+stgt_nograph_s1      --variant nograph --seed 1 {HP} {FEAT}
+stgt_nograph_s2      --variant nograph --seed 2 {HP} {FEAT}
+stgt_noedgebias_s0   --variant noedgebias --graph {GRAPH} --seed 0 {HP} {FEAT}
+stgt_noedgebias_s1   --variant noedgebias --graph {GRAPH} --seed 1 {HP} {FEAT}
+stgt_noedgebias_s2   --variant noedgebias --graph {GRAPH} --seed 2 {HP} {FEAT}
+stgt_notemporal_s0   --variant notemporal --graph {GRAPH} --seed 0 {HP} {FEAT}
+stgt_notemporal_s1   --variant notemporal --graph {GRAPH} --seed 1 {HP} {FEAT}
+stgt_notemporal_s2   --variant notemporal --graph {GRAPH} --seed 2 {HP} {FEAT}
+
+# --- feature ablation ---
+feat_pm_only_s0      --features pm_only --graph {GRAPH} --seed 0 {HP} {FEAT}
+feat_pm_only_s1      --features pm_only --graph {GRAPH} --seed 1 {HP} {FEAT}
+feat_pm_only_s2      --features pm_only --graph {GRAPH} --seed 2 {HP} {FEAT}
+feat_no_wind_s0      --features no_wind --graph {GRAPH} --seed 0 {HP} {FEAT}
+feat_no_wind_s1      --features no_wind --graph {GRAPH} --seed 1 {HP} {FEAT}
+feat_no_wind_s2      --features no_wind --graph {GRAPH} --seed 2 {HP} {FEAT}
+feat_no_thermo_s0    --features no_thermo --graph {GRAPH} --seed 0 {HP} {FEAT}
+feat_no_thermo_s1    --features no_thermo --graph {GRAPH} --seed 1 {HP} {FEAT}
+feat_no_thermo_s2    --features no_thermo --graph {GRAPH} --seed 2 {HP} {FEAT}
+feat_no_precip_s0    --features no_precip --graph {GRAPH} --seed 0 {HP} {FEAT}
+feat_no_precip_s1    --features no_precip --graph {GRAPH} --seed 1 {HP} {FEAT}
+feat_no_precip_s2    --features no_precip --graph {GRAPH} --seed 2 {HP} {FEAT}

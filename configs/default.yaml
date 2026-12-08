@@ -1,0 +1,117 @@
+# Base configuration of the STGT experiments.
+# Values are the initial settings; the selected graph, features and other
+# changes are passed on the command line (see README and configs/plans/).
+
+dataset:
+  # Frozen dataset bundle (see README, "Data").
+  bundle_dir: "data/care_fusion_clean_2024-10_2025-09"
+  pm25_file: "pm25_hourly.parquet"
+  stations_file: "stations.csv"
+  # ERA5 grid subdirectory inside the bundle: era5/<country>/YYYY-MM.zip
+  era5_grid_dir: "era5"
+  # Output of the bilinear extraction (`stgt extract-era5`). A derived file,
+  # not raw data, so it is written to artifacts/ and the bundle stays
+  # read-only. Path relative to the repository root, not to bundle_dir.
+  era5_station_file: "artifacts/era5/era5_station_hourly.parquet"
+  period:
+    start: "2024-10-01T00:00:00Z"
+    end: "2025-09-30T23:00:00Z"
+
+split:
+  # Fixed chronological holdout, no shuffling.
+  ratios: [0.70, 0.15, 0.15]
+
+window:
+  input_hours: 24
+  horizons: [1, 3, 6, 12, 24]
+
+graph:
+  # lambda and sigma_d are selected on validation over the grid below; the
+  # values here are only the starting point. The selected graph is
+  # grid_l025_s150 (lambda = 0.25, sigma_d = 150 km).
+  lambda_geo: 0.50
+  # km. Follows Cui et al. (2026): sigma 100 km with a 300 km threshold. On
+  # this data the P5-P95 spread of candidate geographic scores matches the
+  # spread of PM2.5 correlations at sigma of about 102 km. The "median"
+  # option (about 642 km) makes candidate geographic scores nearly constant,
+  # so lambda would have no effect.
+  sigma_d: 100
+  max_edge_km: 300         # maximum edge length
+  k_candidate: 15
+  k_final: 5
+  min_overlap_ratio: 0.30  # minimum overlap for a Pearson correlation
+  clip_negative_corr: true
+  add_self_loop: true
+  variant: "hybrid"        # hybrid | geo | pm | nograph | noedgebias | notemporal
+  # Selection grid on validation, built with `stgt build-graph --grid`.
+  # lambda = 0 does not depend on sigma_d.
+  grid:
+    lambda: [0.0, 0.25, 0.50, 0.75, 1.0]
+    sigma_d: [100, 150]
+
+features:
+  meteo:
+    - t2m          # 2 m temperature
+    - d2m          # 2 m dewpoint temperature
+    - u10          # 10 m zonal wind component
+    - v10          # 10 m meridional wind component
+    - sp           # surface pressure
+    - tp           # total precipitation
+    - blh          # boundary layer height
+  derived:
+    - wind_speed   # derived from u10 and v10
+  # The final models drop day_of_year:
+  #   --set features.temporal_cyclic=[hour_of_day,day_of_week]
+  temporal_cyclic:
+    - hour_of_day
+    - day_of_week
+    - day_of_year
+  use_missing_mask: true
+
+preprocess:
+  imputation: "station_median"   # fallback: country median from train data
+  normalization: "zscore"        # statistics from the train partition only
+  impute_target: false           # the PM2.5 target is never imputed
+
+model:
+  d_model: 64
+  n_heads: 4
+  n_spatial_blocks: 2
+  n_temporal_blocks: 2
+  dropout: 0.1
+  edge_bias_beta: 1.0
+  # STGCN and T-GCN baselines only: a separate weight for the node itself in
+  # the graph convolution ("-root" baselines). false = original formulation.
+  gcn_root: false
+
+train:
+  loss: "huber"
+  huber_delta: 1.0
+  optimizer: "adamw"
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 32
+  max_epochs: 150
+  early_stopping_patience: 15
+  gradient_clip: 1.0
+  seeds: [0, 1, 2]
+
+evaluate:
+  primary_metric: "macro_mae"
+  bootstrap:
+    block_hours: 24
+    confidence: 0.95
+    n_resamples: 1000
+
+holdout:
+  # Additional evaluation period after the main test (October-December 2025).
+  # The model, graph and preprocessing statistics are frozen; only the data are new.
+  start: "2025-10-01T00:00:00Z"
+  end: "2025-12-31T23:00:00Z"
+  dir: "artifacts/holdout"
+  # Acquisition data tree, read only. Needed only by `stgt holdout-build`;
+  # evaluation needs only artifacts/holdout/preprocessed.
+  acquisition_data_dir: "../care_fusion_dataset_pipeline_v0.2/data"
+  # Hourly PM2.5 P90 of the train partition, the same value as
+  # high_pm.threshold_ug_m3 in every validation and test result.
+  high_pm_threshold: 27.0

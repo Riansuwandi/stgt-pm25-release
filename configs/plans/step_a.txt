@@ -1,0 +1,18 @@
+# Step A - additional validation runs before the test set; all evaluated on val.
+# Graph and features are written out (no {GRAPH}/{FEAT}) to avoid mistakes.
+#
+#   stgt queue configs/plans/step_a.txt ...
+#
+# 1) day_of_year with seeds 1 and 2, to check that its effect is stable across
+#    seeds. Same configuration as grid_l025_s150_s0 from phase 1 (with
+#    day_of_year), which serves as seed 0. Compared with stgt_hybrid_s1/_s2.
+doy_s1           --graph grid_l025_s150 --seed 1
+doy_s2           --graph grid_l025_s150 --seed 2
+
+# 2) Graph baselines with a separate weight for the node itself
+#    (model.gcn_root), the "-root" baselines in the paper. Tests whether the
+#    large STGCN and T-GCN errors in Thailand come from graph convolution
+#    mixing a station's value with distant neighbours. Same input as phase 3
+#    (without day_of_year). Seed 0.
+stgcn_root_s0    --model stgcn --graph grid_l025_s150 --seed 0 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]
+gcngru_root_s0   --model gcngru --graph grid_l025_s150 --seed 0 --set model.gcn_root=true --set features.temporal_cyclic=[hour_of_day,day_of_week]

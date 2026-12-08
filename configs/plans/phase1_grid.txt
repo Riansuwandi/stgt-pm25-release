@@ -1,0 +1,16 @@
+# Phase 1 - selection of lambda x sigma_d on the validation set.
+# The model configuration is the same for every candidate; only the graph differs.
+# Build the graphs first with `stgt build-graph --grid`.
+# lambda = 0 does not depend on sigma_d, so it has a single run.
+#
+#   stgt queue configs/plans/phase1_grid.txt --slots 3 ...
+
+grid_l000_s0        --graph grid_l000      --seed 0
+grid_l025_s100_s0   --graph grid_l025_s100 --seed 0
+grid_l025_s150_s0   --graph grid_l025_s150 --seed 0
+grid_l050_s100_s0   --graph grid_l050_s100 --seed 0
+grid_l050_s150_s0   --graph grid_l050_s150 --seed 0
+grid_l075_s100_s0   --graph grid_l075_s100 --seed 0
+grid_l075_s150_s0   --graph grid_l075_s150 --seed 0
+grid_l100_s100_s0   --graph grid_l100_s100 --seed 0
+grid_l100_s150_s0   --graph grid_l100_s150 --seed 0

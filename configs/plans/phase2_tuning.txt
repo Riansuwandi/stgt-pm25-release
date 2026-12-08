@@ -1,0 +1,26 @@
+# Phase 2 - one-at-a-time hyperparameter tuning, seed 0.
+# {GRAPH} = best graph from phase 1; the paper uses --var GRAPH=grid_l025_s150.
+# Reference: the phase 1 run with the same graph (initial configuration).
+#
+# Phase 1 showed early overfitting: every run reached its best validation
+# Macro-MAE at epoch 3, after which validation error rose while training loss
+# kept falling. Besides the number of blocks, this phase tests remedies for
+# that. Each run changes exactly ONE setting from the initial configuration.
+
+# --- capacity: number of blocks ---
+hp_s1t1_s0     --graph {GRAPH} --seed 0 --set model.n_spatial_blocks=1 --set model.n_temporal_blocks=1
+hp_s1t2_s0     --graph {GRAPH} --seed 0 --set model.n_spatial_blocks=1
+hp_s2t1_s0     --graph {GRAPH} --seed 0 --set model.n_temporal_blocks=1
+
+# --- overfitting ---
+hp_lr3e4_s0    --graph {GRAPH} --seed 0 --set train.learning_rate=0.0003
+hp_drop03_s0   --graph {GRAPH} --seed 0 --set model.dropout=0.3
+hp_wd1e2_s0    --graph {GRAPH} --seed 0 --set train.weight_decay=0.01
+
+# --- day-of-year feature ---
+# With 12 months of data each calendar date occurs once, so the day-of-year
+# phase of the validation and test periods is never seen in training and the
+# model would have to extrapolate it. Phase 1 overfitting was concentrated at
+# long horizons, which fits a feature that encodes season rather than hourly
+# dynamics. The selected configuration (phase 3) drops day_of_year.
+hp_nodoy_s0    --graph {GRAPH} --seed 0 --set features.temporal_cyclic=[hour_of_day,day_of_week]
